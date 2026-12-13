@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: spendflow-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        value: SpendFlow#Demo2026
+      - key: CORS_ORIGINS
+        value: https://your-spendflow-frontend.vercel.app,http://localhost:5173
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spendflow-db
+          property: connectionString
+      - key: MCP_PATH
+        value: /mcp
+
+databases:
+  - name: spendflow-db
+    plan: free
+    databaseName: spendflow
+    user: spendflow_user
